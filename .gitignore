@@ -1,0 +1,12 @@
+node_modules/
+build/
+.dart_tool/
+.env*
+!.env.example
+data/
+*.log
+.idea/
+*.iml
+*.jks
+key.properties
+google-services.json
