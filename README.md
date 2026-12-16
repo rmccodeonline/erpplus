@@ -1,37 +1,65 @@
 # ERP Plus
 
-A cross-platform ERP application with Arabic and English support: accounting, inventory, invoices, purchases, parties, currencies, point of sale and an AI assistant.
+A cross-platform ERP system for small and medium businesses, built as a **Flutter** client with a **Node.js (Express)** API. It supports Arabic and English, a right-to-left layout and an iOS-style interface.
 
-تطبيق ERP متعدد المنصات يدعم العربية والإنجليزية: محاسبة ومخزون وفواتير ومشتريات وأطراف وعملات ونقطة بيع ومساعد ذكي.
+نظام ERP متعدد المنصات للشركات الصغيرة والمتوسطة: تطبيق Flutter وخادم Node.js، يدعم العربية والإنجليزية.
 
-## Structure
-| Folder | Description |
+## Modules
+| Module | Purpose |
 |---|---|
-| `lib/` | Flutter app (Dart): screens, services, models, localization, theme |
-| `server/` | REST API (Node.js, Express): authentication and dashboard |
-| `test/`, `server/tests/` | Automated tests |
+| **Dashboard** | Sales, purchases and stock indicators at a glance |
+| **Accounting** | Chart of accounts, journal entries and financial reports |
+| **Inventory** | Items, stock movements and stock levels |
+| **Invoices (sales)** | Sales invoices and customer balances |
+| **Purchases** | Purchase invoices and supplier balances |
+| **Parties** | Customers and suppliers |
+| **Currencies** | Multiple currencies and exchange rates |
+| **Point of sale (POS)** | Fast checkout screen with local storage (SQLite) |
+| **AI assistant** | Natural-language helper that answers questions about the business data |
 
-## Security features (server)
-- JWT access tokens (short-lived) and rotating refresh tokens stored as SHA-256 hashes
-- Refresh token reuse detection that revokes all sessions
-- bcrypt password hashing, account lockout after failed attempts
-- Helmet, CORS allow-list, rate limiting
+## Architecture
+```
+Flutter app (lib/)                     Node.js API (server/)
+ screens → services → network   ──►   routes → controllers → db
+ secure storage for tokens             middleware: auth, rate limit, errors
+ local SQLite for POS                  security: password hashing, tokens
+```
+| Path | Description |
+|---|---|
+| `lib/screens/` | One folder per module (accounting, inventory, invoices, pos, ...) |
+| `lib/services/` | Business logic and API calls per module |
+| `lib/core/` | Localization, theme, network client, security helpers, config |
+| `lib/widgets/` | Reusable iOS-style components |
+| `server/src/` | Express API: `routes`, `controllers`, `middleware`, `security`, `db` |
+| `server/tests/` | API tests (Node test runner) |
+| `test/` | Flutter tests |
+| `ios/`, `macos/`, `linux/`, `windows/`, `web/` | Platform runners |
 
-## Run the server
+## Security design (server)
+- Short-lived JWT access tokens and **rotating refresh tokens**, stored only as SHA-256 hashes
+- **Reuse detection:** a replayed refresh token revokes the whole session family
+- Passwords hashed with bcrypt; temporary lockout after repeated failed logins
+- Helmet security headers, CORS allow-list, request rate limiting, input validation
+- The server refuses to start in production without strong JWT secrets
+
+## Getting started
+**Server**
 ```bash
 cd server
-cp .env.example .env     # set long random JWT secrets
+cp .env.example .env      # set long random JWT_ACCESS_SECRET and JWT_REFRESH_SECRET
 npm install
 npm test
 npm start
 ```
-In production, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are required, and `CORS_ORIGINS` should list your domains instead of `*`.
-
-## Run the app
+**App**
 ```bash
 flutter pub get
 flutter run --dart-define=API_URL=http://localhost:3000
 ```
+In production set `NODE_ENV=production` and list your domains in `CORS_ORIGINS` instead of `*`.
+
+## Technologies
+Flutter, Dart, sqflite, flutter_secure_storage, Node.js, Express, JWT, bcrypt, Helmet.
 
 ## Author
 Rami Mushtaq: [rmccode.online](https://rmccode.online)
